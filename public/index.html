@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakeMyTripBot</title>
+  <meta name="description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot, migrated to Node.js with a simulated WebDriver." />
+  <meta property="og:title" content="MakeMyTripBot" />
+  <meta property="og:description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot, migrated to Node.js with a simulated WebDriver." />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --border: #d8e0ea;
+      --text: #16202c;
+      --muted: #556577;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --pass-bg: #e7f6ec;
+      --pass-fg: #166534;
+      --fail-bg: #fdecec;
+      --fail-fg: #991b1b;
+      --note-bg: #fff8e6;
+      --note-border: #f0d28b;
+      --note-fg: #714b06;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notice {
+      background: var(--note-bg);
+      border: 1px solid var(--note-border);
+      color: var(--note-fg);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .section-label {
+      margin: 14px 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .cred-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .report-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #fff;
+      text-align: left;
+      width: 100%;
+    }
+
+    .report-item.active {
+      border-color: var(--primary);
+      background: #f0f6fb;
+    }
+
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .report-meta {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .tag.passed { background: var(--pass-bg); color: var(--pass-fg); }
+    .tag.failed { background: var(--fail-bg); color: var(--fail-fg); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .shot-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .shot-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .shot-label {
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MakeMyTripBot</h1>
+      <p class="subtitle">Automated flight booking &amp; login test runner modeled after <code>Shrey995/MakeMyTripBot</code> (Node.js + Express).</p>
+    </header>
+
+    <div class="notice">
+      Running with a simulated WebDriver stub. Headless Chrome and Selenium are unavailable in this Node.js runtime, so popup dismissal, search, traveller entry, seat/add-on steps, and payment navigation execute against mocked browser actions with in-memory SVG screenshots. No hardcoded credentials are stored; set <code>MAKEMYTRIP_USERNAME</code> and <code>MAKEMYTRIP_PASSWORD</code> in <code>.env</code> for the login test.
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="card">
+          <h2>Booking &amp; Traveller Inputs</h2>
+          <form id="config-form">
+            <div class="row">
+              <div class="field">
+                <label for="origin">Origin</label>
+                <input id="origin" name="origin" type="text" required />
+              </div>
+              <div class="field">
+                <label for="destination">Destination</label>
+                <input id="destination" name="destination" type="text" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="departure_date">Departure Date Label</label>
+              <input id="departure_date" name="departure_date" type="text" required />
+            </div>
+
+            <div class="section-label">Traveller Details</div>
+            <div class="row">
+              <div class="field">
+                <label for="first_name">First &amp; Middle Name</label>
+                <input id="first_name" name="first_name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="last_name">Last Name</label>
+                <input id="last_name" name="last_name" type="text" required />
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="phone_number">Mobile No</label>
+                <input id="phone_number" name="phone_number" type="text" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="pincode">Pincode</label>
+                <input id="pincode" name="pincode" type="text" required />
+              </div>
+              <div class="field">
+                <label for="state">State (GST Billing)</label>
+                <input id="state" name="state" type="text" required />
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="submit">Save Inputs</button>
+            </div>
+            <div id="config-status" class="status-line"></div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Run Test Suites</h2>
+          <div class="actions">
+            <button type="button" class="primary" data-suite="booking">Run Booking Test</button>
+            <button type="button" data-suite="login">Run Login Test</button>
+            <button type="button" data-suite="all">Run Both</button>
+          </div>
+          <div id="run-status" class="status-line"></div>
+        </section>
+
+        <section class="card">
+          <h2>Login Env Variables</h2>
+          <ul class="cred-list" id="cred-list"></ul>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>Reports</h2>
+          <div id="report-list" class="report-list">
+            <p class="empty">No test runs yet. Click "Run Booking Test" to execute the full MakeMyTrip flow.</p>
+          </div>
+        </section>
+
+        <section class="card" id="detail-card" hidden>
+          <h2 id="detail-title">Report Details</h2>
+          <p id="detail-summary" class="subtitle" style="margin-bottom: 12px;"></p>
+
+          <h3 style="font-size: 14px; margin: 10px 0 6px;">Execution Steps</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Detail</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="steps-body"></tbody>
+            </table>
+          </div>
+
+          <h3 style="font-size: 14px; margin: 16px 0 4px;">Screenshots</h3>
+          <div id="screenshots-grid" class="screenshots"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      reports: [],
+      selectedReportId: null,
+    };
+
+    const form = document.getElementById('config-form');
+    const configStatus = document.getElementById('config-status');
+    const runStatus = document.getElementById('run-status');
+    const credList = document.getElementById('cred-list');
+    const reportList = document.getElementById('report-list');
+    const detailCard = document.getElementById('detail-card');
+    const detailTitle = document.getElementById('detail-title');
+    const detailSummary = document.getElementById('detail-summary');
+    const stepsBody = document.getElementById('steps-body');
+    const screenshotsGrid = document.getElementById('screenshots-grid');
+
+    function setFormValues(inputs) {
+      form.origin.value = inputs.origin || '';
+      form.destination.value = inputs.destination || '';
+      form.departure_date.value = inputs.departure_date || '';
+      form.first_name.value = inputs.first_name || '';
+      form.last_name.value = inputs.last_name || '';
+      form.gender.value = inputs.gender === 'female' ? 'female' : 'male';
+      form.phone_number.value = inputs.phone_number || '';
+      form.email.value = inputs.email || '';
+      form.pincode.value = inputs.pincode || '';
+      form.state.value = inputs.state || '';
+    }
+
+    function renderCredentials(credentials) {
+      credList.replaceChildren();
+      const entries = [
+        ['MAKEMYTRIP_USERNAME', credentials.hasUsername ? 'Configured' : 'Not set'],
+        ['MAKEMYTRIP_PASSWORD', credentials.hasPassword ? 'Configured' : 'Not set'],
+        ['MAKEMYTRIP_APP_PASSWORD', credentials.hasAppPassword ? 'Configured' : 'Not set'],
+        ['MAKEMYTRIP_APP_NAME', credentials.appname || 'Python'],
+      ];
+      for (const [key, value] of entries) {
+        const li = document.createElement('li');
+        const code = document.createElement('code');
+        code.textContent = key;
+        li.append(code, document.createTextNode(': ' + value));
+        credList.append(li);
+      }
+    }
+
+    function renderReports() {
+      reportList.replaceChildren();
+      if (!state.reports.length) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'No test runs yet. Click "Run Booking Test" to execute the full MakeMyTrip flow.';
+        reportList.append(p);
+        detailCard.hidden = true;
+        return;
+      }
+
+      for (const report of state.reports) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'report-item' + (report.id === state.selectedReportId ? ' active' : '');
+        btn.addEventListener('click', () => {
+          state.selectedReportId = report.id;
+          renderReports();
+        });
+
+        const head = document.createElement('div');
+        head.className = 'report-head';
+        const title = document.createElement('span');
+        title.textContent = report.testClass + ' (' + report.folderName + ')';
+        const badge = document.createElement('span');
+        badge.className = 'tag ' + report.status;
+        badge.textContent = report.status;
+        head.append(title, badge);
+
+        const meta = document.createElement('div');
+        meta.className = 'report-meta';
+        meta.textContent = report.summary + ' · ' + report.steps.length + ' steps · ' + report.screenshots.length + ' screenshots';
+
+        btn.append(head, meta);
+        reportList.append(btn);
+      }
+
+      const selected = state.reports.find((r) => r.id === state.selectedReportId) || state.reports[0];
+      state.selectedReportId = selected.id;
+      renderDetail(selected);
+    }
+
+    function renderDetail(report) {
+      detailCard.hidden = false;
+      detailTitle.textContent = report.testClass + ' — ' + report.folderName;
+      detailSummary.textContent = report.summary;
+
+      stepsBody.replaceChildren();
+      for (const step of report.steps) {
+        const tr = document.createElement('tr');
+        const tdIdx = document.createElement('td');
+        tdIdx.textContent = String(step.index);
+
+        const tdAction = document.createElement('td');
+        tdAction.textContent = step.action;
+
+        const tdTarget = document.createElement('td');
+        if (step.target) {
+          const code = document.createElement('code');
+          code.textContent = step.target;
+          tdTarget.append(code);
+        }
+
+        const tdDetail = document.createElement('td');
+        tdDetail.textContent = step.detail;
+
+        const tdStatus = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'tag ' + (step.status === 'passed' ? 'passed' : 'failed');
+        badge.textContent = step.status;
+        tdStatus.append(badge);
+
+        tr.append(tdIdx, tdAction, tdTarget, tdDetail, tdStatus);
+        stepsBody.append(tr);
+      }
+
+      screenshotsGrid.replaceChildren();
+      for (const shot of report.screenshots) {
+        const card = document.createElement('div');
+        card.className = 'shot-card';
+
+        const img = document.createElement('img');
+        img.src = shot.url;
+        img.alt = shot.fileName;
+
+        const label = document.createElement('div');
+        label.className = 'shot-label';
+        label.textContent = report.folderName + '/' + shot.fileName;
+
+        card.append(img, label);
+        screenshotsGrid.append(card);
+      }
+    }
+
+    async function loadInitial() {
+      try {
+        const [configRes, reportsRes] = await Promise.all([
+          fetch('/api/config'),
+          fetch('/api/reports'),
+        ]);
+        const configData = await configRes.json();
+        const reportsData = await reportsRes.json();
+        setFormValues(configData.inputs);
+        renderCredentials(configData.credentials);
+        state.reports = reportsData.reports || [];
+        if (state.reports.length) {
+          state.selectedReportId = state.reports[0].id;
+        }
+        renderReports();
+      } catch (_err) {
+        runStatus.textContent = 'Failed to load initial configuration.';
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      configStatus.textContent = 'Saving...';
+      try {
+        const payload = {
+          origin: form.origin.value,
+          destination: form.destination.value,
+          departure_date: form.departure_date.value,
+          first_name: form.first_name.value,
+          last_name: form.last_name.value,
+          gender: form.gender.value,
+          phone_number: form.phone_number.value,
+          email: form.email.value,
+          pincode: form.pincode.value,
+          state: form.state.value,
+        };
+        const res = await fetch('/api/config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          configStatus.textContent = data.error || 'Could not save inputs.';
+          return;
+        }
+        setFormValues(data.inputs);
+        renderCredentials(data.credentials);
+        configStatus.textContent = 'Inputs saved.';
+      } catch (_err) {
+        configStatus.textContent = 'Error saving inputs.';
+      }
+    });
+
+    document.querySelectorAll('button[data-suite]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const suite = button.getAttribute('data-suite');
+        const allButtons = document.querySelectorAll('button[data-suite]');
+        allButtons.forEach((b) => { b.disabled = true; });
+        runStatus.textContent = 'Running ' + suite + ' suite...';
+
+        try {
+          const res = await fetch('/api/tests/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ suite }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            runStatus.textContent = data.error || 'Failed to run suite.';
+            return;
+          }
+          runStatus.textContent = data.message;
+          const reportsRes = await fetch('/api/reports');
+          const reportsData = await reportsRes.json();
+          state.reports = reportsData.reports || [];
+          if (data.reports && data.reports.length) {
+            state.selectedReportId = data.reports[0].id;
+          }
+          renderReports();
+        } catch (_err) {
+          runStatus.textContent = 'Error running suite.';
+        } finally {
+          allButtons.forEach((b) => { b.disabled = false; });
+        }
+      });
+    });
+
+    loadInitial();
+  </script>
+</body>
+</html>

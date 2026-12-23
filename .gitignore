@@ -1,9 +1,9 @@
+# Node.js
+node_modules/
+dist/
+bun.lock
+.env
+.env.local
+
 # Ignore reports folder
 /reports/
-
-# Ignore __pycache__ directory
-__pycache__/
-
-# Ignore compiled Python files
-*.pyc
-*.pyo

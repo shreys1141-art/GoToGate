@@ -1,0 +1,5 @@
+{
+  "name": "GoToGateBot",
+  "description": "Flight booking and login test runner migrated from Python Selenium to Node.js with a simulated WebDriver.",
+  "requestFramePermissions": []
+}
