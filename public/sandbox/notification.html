@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: #0f2942;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      font-size: 13px;
+    }
+    a.close {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <span>Local Test Mirror — Sample notification banner (matches Webklipper iframe selector).</span>
+  <a class="close" href="#close" onclick="window.parent.postMessage('close-mmt-notif', '*'); return false;">×</a>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakeMyTripBot — Local Test Mirror</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b2239 0%, #163b60 280px, #f2f5f9 280px);
+      color: #16202c;
+      min-height: 100vh;
+    }
+    .mirror-banner {
+      background: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #f59e0b;
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #webklipper-publisher-widget-container-notification-frame {
+      position: fixed;
+      top: 34px;
+      right: 24px;
+      width: 440px;
+      height: 48px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      z-index: 40;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { color: #f87171; }
+    .g_id_signin {
+      background: #fff;
+      color: #1e293b;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wrap { max-width: 1120px; margin: 12px auto 48px; padding: 0 20px; }
+    .search-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 26px 24px 36px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      position: relative;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: visible;
+    }
+    .cell {
+      padding: 14px 16px;
+      border-right: 1px solid #cbd5e1;
+      position: relative;
+    }
+    .cell:last-child { border-right: none; }
+    .cell label { display: block; font-size: 11px; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+    .cell input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      background: transparent;
+    }
+    .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .suggest {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15,23,42,0.16);
+      z-index: 30;
+      display: none;
+    }
+    .suggest.open { display: block; }
+    .suggest-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .suggest-item:hover { background: #eff6ff; }
+    .cal {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .day {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+    .day.selected { background: #0f4c81; color: #fff; border-color: #0f4c81; font-weight: 700; }
+    .search-cta {
+      position: absolute;
+      left: 50%;
+      bottom: -20px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #2563eb, #1d4ed8);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 44px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(29,78,216,0.35);
+    }
+    .results { margin-top: 46px; display: none; }
+    .results.visible { display: block; }
+    .flight-card {
+      background: #fff;
+      border: 1px solid #d8e0ea;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+    .flight-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .price { font-size: 22px; font-weight: 800; color: #0f172a; }
+    .appendRight8 {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 12px;
+    }
+    .fares {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 8px;
+    }
+    .fares.open { display: flex; }
+    .btn-book {
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .imageSlideContainer {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+    .imageSlideContainer .promo {
+      background: #fff;
+      padding: 20px 26px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .overlayBg {
+      margin-bottom: 12px;
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0c4a6e;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="mirror-banner">LOCAL TEST MIRROR — Simulated MakeMyTrip DOM for real Playwright Chromium verification &amp; PNG screenshot capture</div>
+
+  <iframe id="webklipper-publisher-widget-container-notification-frame" src="/sandbox/notification.html" title="Notification"></iframe>
+
+  <div class="imageSlideContainer" id="promoModal">
+    <div class="promo">Promo slide overlay — click anywhere to dismiss</div>
+  </div>
+
+  <div class="topbar">
+    <div class="brand">MakeMyTrip<span>Bot</span> Mirror</div>
+    <button type="button" class="g_id_signin" id="loginBtn">Sign in with Test OAuth</button>
+  </div>
+
+  <div class="wrap">
+    <div class="search-card">
+      <div class="grid">
+        <div class="cell">
+          <label for="fromCity">From</label>
+          <input id="fromCity" type="text" placeholder="From" value="Delhi" />
+          <div class="sub" id="fromSub">DEL, Indira Gandhi International</div>
+          <div class="suggest" id="fromSuggest"></div>
+        </div>
+        <div class="cell">
+          <label for="toCity">To</label>
+          <input id="toCity" type="text" placeholder="To" value="Goa" />
+          <div class="sub" id="toSub">GOI, Dabolim Airport</div>
+          <div class="suggest" id="toSuggest"></div>
+        </div>
+        <div class="cell">
+          <label>Departure Date</label>
+          <div style="font-size: 17px; font-weight: 700;" id="selectedDateLabel">Sun Oct 08 2023</div>
+          <div class="cal" id="calRow">
+            <button type="button" class="day" aria-label="Sun Oct 01 2023">Oct 1</button>
+            <button type="button" class="day selected" aria-label="Sun Oct 08 2023">Oct 8</button>
+            <button type="button" class="day" aria-label="Sun Oct 15 2023">Oct 15</button>
+            <button type="button" class="day" aria-label="Sun Oct 22 2023">Oct 22</button>
+          </div>
+        </div>
+      </div>
+
+      <a class="search-cta" id="searchBtn">Search</a>
+    </div>
+
+    <div class="results" id="resultsSection">
+      <div class="overlayBg" id="resultsOverlay">Fare lock hint overlay — click to dismiss (.overlayBg)</div>
+      <div class="flight-card">
+        <div class="flight-row">
+          <div>
+            <strong id="routeHeading">Mumbai → Bengaluru</strong>
+            <div class="sub" id="flightMeta">6E-512 · Non-stop · 01h 45m · <span id="flightDateMeta">Sun Oct 08 2023</span></div>
+          </div>
+          <div>
+            <span class="price">₹5,240</span>
+            <span class="appendRight8" id="viewPricesBtn">View Prices</span>
+          </div>
+        </div>
+        <div class="fares" id="faresBox">
+          <div>
+            <strong>Saver Fare</strong>
+            <div class="sub">Cabin bag 7 kg · Check-in 15 kg · Test mirror listing</div>
+          </div>
+          <button type="button" class="btn-book" id="bookNowBtn">Book Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('message', (event) => {
+      if (event.data === 'close-mmt-notif') {
+        const frame = document.getElementById('webklipper-publisher-widget-container-notification-frame');
+        if (frame) frame.remove();
+      }
+    });
+
+    document.getElementById('promoModal').addEventListener('click', (e) => {
+      e.currentTarget.style.display = 'none';
+    });
+
+    document.getElementById('resultsOverlay').addEventListener('click', (e) => {
+      e.currentTarget.style.display = 'none';
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      window.open('/sandbox/oauth.html', 'mmt-test-oauth', 'width=520,height=620');
+    });
+
+    function wireCity(inputId, suggestId, subId) {
+      const input = document.getElementById(inputId);
+      const box = document.getElementById(suggestId);
+      const sub = document.getElementById(subId);
+
+      function renderOptions() {
+        const val = input.value.trim() || 'Mumbai';
+        box.replaceChildren();
+        // Clear any other open suggest boxes so #react-autowhatever-1-section-0-item-0 stays unique
+        document.querySelectorAll('.suggest-item').forEach((el) => el.removeAttribute('id'));
+        const opt = document.createElement('div');
+        opt.id = 'react-autowhatever-1-section-0-item-0';
+        opt.className = 'suggest-item';
+        opt.textContent = val + ' — Primary Airport (' + val.slice(0, 3).toUpperCase() + ')';
+        opt.addEventListener('click', () => {
+          input.value = val;
+          sub.textContent = val.slice(0, 3).toUpperCase() + ', International Airport';
+          box.classList.remove('open');
+        });
+        box.append(opt);
+        box.classList.add('open');
+      }
+
+      input.addEventListener('focus', renderOptions);
+      input.addEventListener('input', renderOptions);
+    }
+
+    wireCity('fromCity', 'fromSuggest', 'fromSub');
+    wireCity('toCity', 'toSuggest', 'toSub');
+
+    let selectedDate = 'Sun Oct 08 2023';
+    document.querySelectorAll('#calRow .day').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#calRow .day').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedDate = btn.getAttribute('aria-label') || selectedDate;
+        document.getElementById('selectedDateLabel').textContent = selectedDate;
+      });
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      const origin = document.getElementById('fromCity').value.trim();
+      const destination = document.getElementById('toCity').value.trim();
+      document.getElementById('routeHeading').textContent = origin + ' → ' + destination;
+      document.getElementById('flightDateMeta').textContent = selectedDate;
+      document.getElementById('resultsSection').classList.add('visible');
+    });
+
+    document.getElementById('viewPricesBtn').addEventListener('click', () => {
+      document.getElementById('faresBox').classList.toggle('open');
+    });
+
+    document.getElementById('bookNowBtn').addEventListener('click', () => {
+      const params = new URLSearchParams({
+        origin: document.getElementById('fromCity').value.trim(),
+        destination: document.getElementById('toCity').value.trim(),
+        date: selectedDate,
+      });
+      window.open('/sandbox/review.html?' + params.toString(), '_blank');
+    });
+  </script>
+</body>
+</html>

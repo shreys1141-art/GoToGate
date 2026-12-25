@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MakeMyTripBot</title>
-  <meta name="description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot, migrated to Node.js with a simulated WebDriver." />
+  <meta name="description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot with real Playwright Chromium screenshots." />
   <meta property="og:title" content="MakeMyTripBot" />
-  <meta property="og:description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot, migrated to Node.js with a simulated WebDriver." />
+  <meta property="og:description" content="End-to-end flight booking and login test runner based on Shrey995/MakeMyTripBot with real Playwright Chromium screenshots." />
   <style>
     :root {
       color-scheme: light;
-      --bg: #f5f7fa;
+      --bg: #f4f6f9;
       --surface: #ffffff;
       --border: #d8e0ea;
       --text: #16202c;
@@ -21,9 +21,11 @@
       --pass-fg: #166534;
       --fail-bg: #fdecec;
       --fail-fg: #991b1b;
-      --note-bg: #fff8e6;
-      --note-border: #f0d28b;
-      --note-fg: #714b06;
+      --skip-bg: #f1f5f9;
+      --skip-fg: #475569;
+      --note-bg: #eff6ff;
+      --note-border: #bfdbfe;
+      --note-fg: #1e3a8a;
     }
 
     * { box-sizing: border-box; }
@@ -37,26 +39,22 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 18px 48px;
+      padding: 24px 18px 56px;
     }
 
     header {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 700;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    h1 { margin: 0 0 4px; font-size: 24px; font-weight: 700; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
 
     .notice {
       background: var(--note-bg);
@@ -75,7 +73,7 @@
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .grid { grid-template-columns: 1fr; }
     }
 
@@ -87,24 +85,18 @@
       margin-bottom: 16px;
     }
 
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      font-weight: 600;
-    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
 
     .section-label {
       margin: 14px 0 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
     }
 
-    .field {
-      margin-bottom: 10px;
-    }
+    .field { margin-bottom: 10px; }
 
     label {
       display: block;
@@ -124,10 +116,30 @@
       background: #fff;
     }
 
-    .row {
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .mode-btn strong { display: block; font-size: 13px; }
+    .mode-btn span { color: var(--muted); font-size: 11.5px; }
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: #eef5fc;
     }
 
     .actions {
@@ -154,14 +166,8 @@
       color: #fff;
     }
 
-    button.primary:hover {
-      background: var(--primary-hover);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .status-line {
       margin-top: 10px;
@@ -177,11 +183,7 @@
       color: var(--muted);
     }
 
-    .report-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .report-list { display: flex; flex-direction: column; gap: 8px; }
 
     .report-item {
       border: 1px solid var(--border);
@@ -207,22 +209,75 @@
       font-weight: 600;
     }
 
-    .report-meta {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .report-meta { margin-top: 4px; font-size: 12px; color: var(--muted); }
 
     .tag {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 7px;
       border-radius: 4px;
+      white-space: nowrap;
     }
-
     .tag.passed { background: var(--pass-bg); color: var(--pass-fg); }
     .tag.failed { background: var(--fail-bg); color: var(--fail-fg); }
+    .tag.skipped { background: var(--skip-bg); color: var(--skip-fg); }
+    .tag.mode { background: #e0e7ff; color: #3730a3; }
+
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .shot-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-thumb {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+      cursor: zoom-in;
+      background: #e2e8f0;
+    }
+
+    .shot-body {
+      padding: 8px 10px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .shot-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+      word-break: break-all;
+    }
+
+    .shot-caption { color: var(--muted); margin-bottom: 6px; }
+    .shot-actions { display: flex; gap: 8px; }
+    .shot-actions a, .shot-actions button {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      background: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
     table {
       width: 100%;
@@ -237,10 +292,7 @@
       vertical-align: top;
     }
 
-    th {
-      color: var(--muted);
-      font-weight: 600;
-    }
+    th { color: var(--muted); font-weight: 600; }
 
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -251,55 +303,116 @@
       word-break: break-all;
     }
 
-    .screenshots {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
+    .empty { color: var(--muted); font-size: 13px; margin: 0; }
 
-    .shot-card {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #f8fafc;
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
     }
-
-    .shot-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-
-    .shot-label {
-      padding: 6px 8px;
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+    .lightbox.open { display: flex; }
+    .lightbox-panel {
       background: #fff;
+      border-radius: 10px;
+      max-width: 1160px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-
-    .empty {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 0;
+    .lightbox-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .lightbox-img-wrap {
+      overflow: auto;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+    }
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      background: #fff;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>MakeMyTripBot</h1>
-      <p class="subtitle">Automated flight booking &amp; login test runner modeled after <code>Shrey995/MakeMyTripBot</code> (Node.js + Express).</p>
+      <div>
+        <h1>MakeMyTripBot</h1>
+        <p class="subtitle">Real Playwright Chromium runner for <code>Shrey995/MakeMyTripBot</code> with PNG screenshot review.</p>
+      </div>
+      <div class="subtitle">
+        <a href="/sandbox/makemytrip.html" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;text-decoration:none;">Open Local Test Mirror ↗</a>
+      </div>
     </header>
 
     <div class="notice">
-      Running with a simulated WebDriver stub. Headless Chrome and Selenium are unavailable in this Node.js runtime, so popup dismissal, search, traveller entry, seat/add-on steps, and payment navigation execute against mocked browser actions with in-memory SVG screenshots. No hardcoded credentials are stored; set <code>MAKEMYTRIP_USERNAME</code> and <code>MAKEMYTRIP_PASSWORD</code> in <code>.env</code> for the login test.
+      Real headless Chromium captures PNG screenshots at every step and saves them to <code>reports/testXX_screenshots/</code>. Live <code>https://www.makemytrip.com/</code> blocks cloud datacenter IPs (<code>ERR_HTTP2_PROTOCOL_ERROR</code>); use <strong>Live MakeMyTrip</strong> when running locally on a residential IP, or <strong>Local Test Mirror</strong> here to run the complete Chromium flow end-to-end and review real PNG screenshots.
     </div>
+    <div id="browser-warning" class="notice" style="display:none;background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+      Headless Chromium is not installed in this hosted container, so automated runs cannot launch a browser here. To run Playwright tests and capture real screenshots, run the app locally after <code>npm run install:browser</code> (or set <code>PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH</code>). You can still open the <a href="/sandbox/makemytrip.html" target="_blank" rel="noopener noreferrer" style="color:#991b1b;font-weight:700;">Local Test Mirror</a> interactively in your browser.
+    </div>
+
+    <section class="card" style="margin-bottom:18px;">
+      <h2 style="margin-bottom:6px;">Run Locally Against Live MakeMyTrip (Recommended Fix for <code>ERR_HTTP2_PROTOCOL_ERROR</code>)</h2>
+      <p class="subtitle" style="margin-bottom:10px;">
+        MakeMyTrip blocks cloud datacenter IPs in hosted environments. Run this app on your own computer (residential IP) for live runs:
+      </p>
+      <ol style="margin:0;padding-left:20px;font-size:13px;color:var(--text);display:grid;gap:6px;">
+        <li>Clone/export the repo from <code>https://github.com/Shrey995/MakeMyTripBot</code> and install dependencies + Chromium: <code>npm install &amp;&amp; npm run install:browser</code></li>
+        <li>Start the server: <code>npm run dev</code> (or with login vars: <code>npx tsx --env-file=.env server.ts</code>), then open <code>http://localhost:3000</code>.</li>
+        <li>Select <strong>Live MakeMyTrip</strong> and click <strong>Run Booking Test</strong>.</li>
+        <li><strong>Optional (drive your real Chrome tab via Playwriter):</strong> run <code>npx playwriter session new</code> in a local terminal, click the Playwriter extension icon on a Chrome tab so it turns green, then click <strong>Use 19988</strong> below (or set <code>PLAYWRIGHT_CDP_ENDPOINT=http://127.0.0.1:19988/</code> in <code>.env</code>).</li>
+      </ol>
+    </section>
 
     <div class="grid">
       <div>
+        <section class="card">
+          <h2>Run Mode &amp; Suites</h2>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" data-mode="sandbox">
+              <strong>Local Test Mirror</strong>
+              <span>Full Playwright PNG run</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="live">
+              <strong>Live MakeMyTrip</strong>
+              <span>makemytrip.com</span>
+            </button>
+          </div>
+          <div class="field" style="margin-top:8px;">
+            <label for="cdp-endpoint">Chrome Extension / CDP Endpoint (optional, local only)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="cdp-endpoint" type="url" placeholder="http://127.0.0.1:19988/" />
+              <button type="button" id="use-playwriter-btn" style="white-space:nowrap;font-size:12px;">Use 19988</button>
+              <button type="button" id="clear-cdp-btn" style="white-space:nowrap;font-size:12px;">Clear</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" data-suite="booking">Run Booking Test</button>
+            <button type="button" data-suite="login">Run Login Test</button>
+            <button type="button" data-suite="all">Run Both</button>
+          </div>
+          <div id="run-status" class="status-line"></div>
+        </section>
+
         <section class="card">
           <h2>Booking &amp; Traveller Inputs</h2>
           <form id="config-form">
@@ -365,16 +478,6 @@
         </section>
 
         <section class="card">
-          <h2>Run Test Suites</h2>
-          <div class="actions">
-            <button type="button" class="primary" data-suite="booking">Run Booking Test</button>
-            <button type="button" data-suite="login">Run Login Test</button>
-            <button type="button" data-suite="all">Run Both</button>
-          </div>
-          <div id="run-status" class="status-line"></div>
-        </section>
-
-        <section class="card">
           <h2>Login Env Variables</h2>
           <ul class="cred-list" id="cred-list"></ul>
         </section>
@@ -382,17 +485,23 @@
 
       <div>
         <section class="card">
-          <h2>Reports</h2>
+          <h2>Test Runs</h2>
           <div id="report-list" class="report-list">
-            <p class="empty">No test runs yet. Click "Run Booking Test" to execute the full MakeMyTrip flow.</p>
+            <p class="empty">No test runs yet. Choose a mode and click "Run Booking Test" to launch Chromium.</p>
           </div>
         </section>
 
         <section class="card" id="detail-card" hidden>
-          <h2 id="detail-title">Report Details</h2>
-          <p id="detail-summary" class="subtitle" style="margin-bottom: 12px;"></p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <h2 id="detail-title" style="margin:0;">Report Details</h2>
+            <span id="detail-mode" class="tag mode"></span>
+          </div>
+          <p id="detail-summary" class="subtitle" style="margin-bottom: 14px;"></p>
 
-          <h3 style="font-size: 14px; margin: 10px 0 6px;">Execution Steps</h3>
+          <h3 style="font-size: 14px; margin: 4px 0 4px;">Screenshots for Review</h3>
+          <div id="screenshots-grid" class="screenshots"></div>
+
+          <h3 style="font-size: 14px; margin: 20px 0 6px;">Execution Steps</h3>
           <div style="overflow-x: auto;">
             <table>
               <thead>
@@ -407,18 +516,38 @@
               <tbody id="steps-body"></tbody>
             </table>
           </div>
-
-          <h3 style="font-size: 14px; margin: 16px 0 4px;">Screenshots</h3>
-          <div id="screenshots-grid" class="screenshots"></div>
         </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <div>
+          <strong id="lb-title" style="font-family:ui-monospace,monospace;font-size:13px;"></strong>
+          <div id="lb-caption" style="font-size:12px;color:#556577;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="lb-prev">Prev</button>
+          <button type="button" id="lb-next">Next</button>
+          <a id="lb-download" href="#" download style="font-size:13px;font-weight:600;padding:7px 10px;border:1px solid #d8e0ea;border-radius:6px;text-decoration:none;color:#16202c;">Download PNG</a>
+          <button type="button" id="lb-close">Close</button>
+        </div>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lb-img" alt="Screenshot preview" />
       </div>
     </div>
   </div>
 
   <script>
     const state = {
+      mode: 'sandbox',
       reports: [],
       selectedReportId: null,
+      lightboxShots: [],
+      lightboxIndex: 0,
     };
 
     const form = document.getElementById('config-form');
@@ -428,9 +557,64 @@
     const reportList = document.getElementById('report-list');
     const detailCard = document.getElementById('detail-card');
     const detailTitle = document.getElementById('detail-title');
+    const detailMode = document.getElementById('detail-mode');
     const detailSummary = document.getElementById('detail-summary');
     const stepsBody = document.getElementById('steps-body');
     const screenshotsGrid = document.getElementById('screenshots-grid');
+
+    const lightbox = document.getElementById('lightbox');
+    const lbTitle = document.getElementById('lb-title');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbImg = document.getElementById('lb-img');
+    const lbDownload = document.getElementById('lb-download');
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.getAttribute('data-mode') || 'sandbox';
+        document.querySelectorAll('.mode-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+      });
+    });
+
+    function openLightbox(shots, index) {
+      state.lightboxShots = shots;
+      state.lightboxIndex = index;
+      updateLightbox();
+      lightbox.classList.add('open');
+    }
+
+    function updateLightbox() {
+      const shot = state.lightboxShots[state.lightboxIndex];
+      if (!shot) return;
+      lbTitle.textContent = shot.fileName + ' (' + (state.lightboxIndex + 1) + '/' + state.lightboxShots.length + ')';
+      lbCaption.textContent = shot.caption || '';
+      lbImg.src = shot.url;
+      lbImg.alt = shot.fileName;
+      lbDownload.href = shot.url + '?download=1';
+      lbDownload.setAttribute('download', shot.fileName);
+    }
+
+    document.getElementById('lb-close').addEventListener('click', () => lightbox.classList.remove('open'));
+    document.getElementById('lb-prev').addEventListener('click', () => {
+      if (!state.lightboxShots.length) return;
+      state.lightboxIndex = (state.lightboxIndex - 1 + state.lightboxShots.length) % state.lightboxShots.length;
+      updateLightbox();
+    });
+    document.getElementById('lb-next').addEventListener('click', () => {
+      if (!state.lightboxShots.length) return;
+      state.lightboxIndex = (state.lightboxIndex + 1) % state.lightboxShots.length;
+      updateLightbox();
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+      if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
+      if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+    });
 
     function setFormValues(inputs) {
       form.origin.value = inputs.origin || '';
@@ -467,7 +651,7 @@
       if (!state.reports.length) {
         const p = document.createElement('p');
         p.className = 'empty';
-        p.textContent = 'No test runs yet. Click "Run Booking Test" to execute the full MakeMyTrip flow.';
+        p.textContent = 'No test runs yet. Choose a mode and click "Run Booking Test" to launch Chromium.';
         reportList.append(p);
         detailCard.hidden = true;
         return;
@@ -493,7 +677,11 @@
 
         const meta = document.createElement('div');
         meta.className = 'report-meta';
-        meta.textContent = report.summary + ' · ' + report.steps.length + ' steps · ' + report.screenshots.length + ' screenshots';
+        meta.textContent =
+          (report.mode === 'live' ? 'Live' : 'Mirror') +
+          ' · ' + report.durationMs + 'ms · ' +
+          report.screenshots.length + ' PNG screenshots · ' +
+          report.summary;
 
         btn.append(head, meta);
         reportList.append(btn);
@@ -507,7 +695,55 @@
     function renderDetail(report) {
       detailCard.hidden = false;
       detailTitle.textContent = report.testClass + ' — ' + report.folderName;
-      detailSummary.textContent = report.summary;
+      detailMode.textContent = report.mode === 'live' ? 'Live MakeMyTrip' : 'Local Test Mirror';
+      detailSummary.textContent = report.summary + ' (Target: ' + report.targetUrl + ')';
+
+      screenshotsGrid.replaceChildren();
+      if (!report.screenshots.length) {
+        const p = document.createElement('p');
+        p.className = 'empty';
+        p.textContent = 'No screenshots captured for this run.';
+        screenshotsGrid.append(p);
+      } else {
+        report.screenshots.forEach((shot, index) => {
+          const card = document.createElement('div');
+          card.className = 'shot-card';
+
+          const img = document.createElement('img');
+          img.className = 'shot-thumb';
+          img.src = shot.url;
+          img.alt = shot.fileName;
+          img.addEventListener('click', () => openLightbox(report.screenshots, index));
+
+          const body = document.createElement('div');
+          body.className = 'shot-body';
+
+          const title = document.createElement('div');
+          title.className = 'shot-title';
+          title.textContent = shot.fileName;
+
+          const caption = document.createElement('div');
+          caption.className = 'shot-caption';
+          caption.textContent = shot.caption || '';
+
+          const actions = document.createElement('div');
+          actions.className = 'shot-actions';
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.textContent = 'Review';
+          viewBtn.addEventListener('click', () => openLightbox(report.screenshots, index));
+
+          const dl = document.createElement('a');
+          dl.href = shot.url + '?download=1';
+          dl.setAttribute('download', shot.fileName);
+          dl.textContent = 'Download';
+
+          actions.append(viewBtn, dl);
+          body.append(title, caption, actions);
+          card.append(img, body);
+          screenshotsGrid.append(card);
+        });
+      }
 
       stepsBody.replaceChildren();
       for (const step of report.steps) {
@@ -530,29 +766,12 @@
 
         const tdStatus = document.createElement('td');
         const badge = document.createElement('span');
-        badge.className = 'tag ' + (step.status === 'passed' ? 'passed' : 'failed');
+        badge.className = 'tag ' + step.status;
         badge.textContent = step.status;
         tdStatus.append(badge);
 
         tr.append(tdIdx, tdAction, tdTarget, tdDetail, tdStatus);
         stepsBody.append(tr);
-      }
-
-      screenshotsGrid.replaceChildren();
-      for (const shot of report.screenshots) {
-        const card = document.createElement('div');
-        card.className = 'shot-card';
-
-        const img = document.createElement('img');
-        img.src = shot.url;
-        img.alt = shot.fileName;
-
-        const label = document.createElement('div');
-        label.className = 'shot-label';
-        label.textContent = report.folderName + '/' + shot.fileName;
-
-        card.append(img, label);
-        screenshotsGrid.append(card);
       }
     }
 
@@ -566,6 +785,10 @@
         const reportsData = await reportsRes.json();
         setFormValues(configData.inputs);
         renderCredentials(configData.credentials);
+        const warning = document.getElementById('browser-warning');
+        if (warning && configData.chromiumAvailable === false && !configData.cdpConfigured) {
+          warning.style.display = 'block';
+        }
         state.reports = reportsData.reports || [];
         if (state.reports.length) {
           state.selectedReportId = state.reports[0].id;
@@ -610,18 +833,35 @@
       }
     });
 
+    const cdpEndpointInput = document.getElementById('cdp-endpoint');
+    document.getElementById('use-playwriter-btn').addEventListener('click', () => {
+      cdpEndpointInput.value = 'http://127.0.0.1:19988/';
+      runStatus.textContent = 'Set CDP endpoint to http://127.0.0.1:19988/ (works when running locally with Playwriter).';
+    });
+    document.getElementById('clear-cdp-btn').addEventListener('click', () => {
+      cdpEndpointInput.value = '';
+      runStatus.textContent = 'Cleared CDP endpoint — will use built-in headless Chromium.';
+    });
+
     document.querySelectorAll('button[data-suite]').forEach((button) => {
       button.addEventListener('click', async () => {
         const suite = button.getAttribute('data-suite');
+        const cdpEndpoint = cdpEndpointInput.value.trim();
         const allButtons = document.querySelectorAll('button[data-suite]');
         allButtons.forEach((b) => { b.disabled = true; });
-        runStatus.textContent = 'Running ' + suite + ' suite...';
+        runStatus.textContent =
+          (cdpEndpoint ? 'Connecting to Chrome extension...' : 'Launching Chromium') +
+          ' (' + (state.mode === 'live' ? 'live MakeMyTrip' : 'local mirror') + ')...';
 
         try {
+          const payload = { suite, mode: state.mode };
+          if (cdpEndpoint) {
+            payload.cdpEndpoint = cdpEndpoint;
+          }
           const res = await fetch('/api/tests/run', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ suite }),
+            body: JSON.stringify(payload),
           });
           const data = await res.json();
           if (!res.ok) {

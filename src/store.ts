@@ -1,4 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { BookingInputs, CredentialsStatus, TestReport, TestReportDTO } from './types.js';
+
+export const REPORTS_ROOT = path.resolve(process.cwd(), 'reports');
 
 const defaultBookingInputs: BookingInputs = {
   origin: 'Mumbai',
@@ -19,14 +23,21 @@ const reports: TestReport[] = [];
 const reportsById = new Map<string, TestReport>();
 let testCaseCount = 1;
 
+export function ensureReportsDir(folderName: string): string {
+  const dir = path.join(REPORTS_ROOT, folderName);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
 export function getBookingInputs(): BookingInputs {
   return { ...currentInputs };
 }
 
 export function updateBookingInputs(partial: Partial<BookingInputs>): BookingInputs {
-  const nextGender = partial.gender === 'female' || partial.gender === 'male'
-    ? partial.gender
-    : currentInputs.gender;
+  const nextGender =
+    partial.gender === 'female' || partial.gender === 'male'
+      ? partial.gender
+      : currentInputs.gender;
 
   currentInputs = {
     origin: (partial.origin ?? currentInputs.origin).trim(),
@@ -62,7 +73,7 @@ export function nextFolderName(): string {
 export function saveReport(report: TestReport): TestReport {
   reports.unshift(report);
   reportsById.set(report.id, report);
-  if (reports.length > 50) {
+  if (reports.length > 30) {
     const removed = reports.pop();
     if (removed) {
       reportsById.delete(removed.id);
@@ -83,6 +94,8 @@ export function toReportDTO(report: TestReport): TestReportDTO {
   return {
     id: report.id,
     suite: report.suite,
+    mode: report.mode,
+    targetUrl: report.targetUrl,
     testClass: report.testClass,
     folderName: report.folderName,
     status: report.status,
@@ -94,6 +107,8 @@ export function toReportDTO(report: TestReport): TestReportDTO {
     screenshots: report.screenshots.map((shot) => ({
       name: shot.name,
       fileName: shot.fileName,
+      mimeType: shot.mimeType,
+      caption: shot.caption,
       capturedAt: shot.capturedAt,
       url: `/api/reports/${encodeURIComponent(report.id)}/screenshots/${encodeURIComponent(shot.name)}`,
     })),

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Test OAuth Popup — Local Mirror</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 28px;
+      width: 360px;
+    }
+    .tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #78350f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 12px; font-size: 18px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="tag">LOCAL TEST MIRROR (NOT GOOGLE)</div>
+    <h1>Test Sign-In Popup</h1>
+
+    <div id="emailStep">
+      <input id="identifierId" type="email" placeholder="Test account email" />
+      <button type="button" id="identifierNext">Next</button>
+    </div>
+
+    <div id="passwordStep" hidden>
+      <input name="Passwd" type="password" placeholder="Test password" />
+      <button type="button" id="passwordNext">Next</button>
+    </div>
+
+    <div id="success_element_id" hidden>
+      <p style="color:#166534;font-weight:700;">Test login verified (local mirror).</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('identifierNext').addEventListener('click', () => {
+      document.getElementById('emailStep').hidden = true;
+      document.getElementById('passwordStep').hidden = false;
+    });
+    document.getElementById('passwordNext').addEventListener('click', () => {
+      document.getElementById('passwordStep').hidden = true;
+      document.getElementById('success_element_id').hidden = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MakeMyTripBot — Booking Review Mirror</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f2f5f9;
+      color: #0f172a;
+    }
+    .mirror-banner {
+      background: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #f59e0b;
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .wrap { max-width: 960px; margin: 22px auto 60px; padding: 0 20px; }
+    .card {
+      background: #fff;
+      border: 1px solid #d8e0ea;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    .muted { color: #64748b; font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .buttonPrimary {
+      background: #0f4c81;
+      border-color: #0f4c81;
+      color: #fff;
+    }
+    .dropdownListWpr {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      background: #fff;
+      margin-top: 6px;
+      display: none;
+    }
+    .dropdownListWpr.open { display: block; }
+    .dropdownListWpr__liItem {
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .dropdownListWpr__liItem:hover { background: #eff6ff; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      padding: 24px;
+      width: 440px;
+      max-width: 92vw;
+    }
+    .pill {
+      display: inline-block;
+      background: #e7f6ec;
+      color: #166534;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="mirror-banner">LOCAL TEST MIRROR — Booking review &amp; traveller checkout DOM (no real bookings or payments)</div>
+  <div class="wrap">
+    <div class="card">
+      <h1 id="tripHeader">Mumbai → Bengaluru</h1>
+      <div class="muted" id="tripMeta">6E-512 · Non-stop · Saver Fare · ₹5,240</div>
+    </div>
+
+    <div class="card" id="stepTraveller">
+      <h2>Trip Protection</h2>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;">
+        <input type="radio" name="insurance" id="riskRadio" />
+        <span>I will risk my trip (skip optional travel insurance)</span>
+      </label>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0;" />
+
+      <h2>Traveller Details</h2>
+      <button type="button" id="addAdultBtn">+ ADD NEW ADULT</button>
+
+      <div id="travellerForm" hidden style="margin-top:14px;">
+        <div class="row">
+          <input type="text" placeholder="Last Name" id="lastName" />
+          <input type="text" placeholder="First & Middle Name" id="firstName" />
+        </div>
+        <div style="margin-bottom:12px;font-size:14px;display:flex;gap:16px;">
+          <label><input type="radio" name="gender" value="MALE" /> Male</label>
+          <label><input type="radio" name="gender" value="FEMALE" /> Female</label>
+        </div>
+        <div class="row">
+          <input type="text" placeholder="Mobile No" id="mobileNo" />
+          <input type="email" placeholder="Email" id="emailInput" />
+        </div>
+        <div class="row">
+          <input type="text" placeholder="Your Pincode" id="pincodeInput" value="110001" />
+          <div>
+            <input type="text" id="dt_state_gst_info" placeholder="State (double-click)" readonly />
+            <ul class="dropdownListWpr" id="stateDropdown" style="list-style:none;padding:0;margin:6px 0 0;">
+              <li class="dropdownListWpr__liItem">Delhi</li>
+              <li class="dropdownListWpr__liItem">Karnataka</li>
+              <li class="dropdownListWpr__liItem">Maharashtra</li>
+              <li class="dropdownListWpr__liItem">Tamil Nadu</li>
+              <li class="dropdownListWpr__liItem">Telangana</li>
+              <li class="dropdownListWpr__liItem">Uttar Pradesh</li>
+              <li class="dropdownListWpr__liItem">West Bengal</li>
+            </ul>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;margin:12px 0;">
+          <input type="checkbox" id="gstCheck" />
+          <p style="margin:0;">Confirm and save billing details to your profile</p>
+        </label>
+        <button type="button" class="buttonPrimary" id="continue1Btn">Continue</button>
+      </div>
+    </div>
+
+    <div class="card seatBookingOverlayOuter" id="stepSeats" hidden>
+      <h2>Seat Selection Overlay</h2>
+      <p class="muted">Optional seat selection step (local mirror).</p>
+      <button type="button" class="lato-black button buttonPrimary buttonBig fontSize12" id="skipSeatsBtn">Proceed Anyway</button>
+    </div>
+
+    <div class="card" id="stepAddons" hidden>
+      <h2 id="addonsHeading">Meals &amp; Add-ons</h2>
+      <p class="muted" id="addonsDesc">Review optional baggage and meal add-ons.</p>
+      <button type="button" class="buttonPrimary" id="addonsContinueBtn">Continue</button>
+    </div>
+
+    <div class="card" id="ACKNOWLEDGE_SECTION" hidden>
+      <h2>Final Review</h2>
+      <p class="muted">Everything is verified. Proceed to the simulated payment gateway.</p>
+      <button type="button" class="lato-black button buttonPrimary extraPadBtn fontSize16" id="proceedPayBtn">Proceed to Pay</button>
+    </div>
+
+    <div class="card" id="paymentGateway" hidden style="border:2px solid #166534;">
+      <span class="pill">TEST CHECKOUT REACHED</span>
+      <h2>Simulated Payment Gateway</h2>
+      <p class="muted" id="paymentSummary">No real payment is processed in this local test mirror.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirmOverlay">
+    <div class="modal">
+      <h2>Review Details</h2>
+      <p class="muted" id="confirmBody"></p>
+      <div class="detailsPopupFooter" style="margin-top:16px;text-align:right;">
+        <button type="button" class="buttonPrimary buttonBig fontSize14" id="confirmModalBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const origin = params.get('origin') || 'Mumbai';
+    const destination = params.get('destination') || 'Bengaluru';
+    const date = params.get('date') || 'Sun Oct 08 2023';
+    document.getElementById('tripHeader').textContent = origin + ' → ' + destination;
+    document.getElementById('tripMeta').textContent = '6E-512 · Non-stop · ' + date + ' · ₹5,240';
+
+    document.getElementById('addAdultBtn').addEventListener('click', () => {
+      document.getElementById('travellerForm').hidden = false;
+    });
+
+    const stateInput = document.getElementById('dt_state_gst_info');
+    const stateDropdown = document.getElementById('stateDropdown');
+    stateInput.addEventListener('dblclick', () => stateDropdown.classList.add('open'));
+    stateInput.addEventListener('click', () => stateDropdown.classList.add('open'));
+    stateDropdown.querySelectorAll('.dropdownListWpr__liItem').forEach((li) => {
+      li.addEventListener('click', () => {
+        stateInput.value = li.textContent.trim();
+        stateDropdown.classList.remove('open');
+      });
+    });
+
+    document.getElementById('continue1Btn').addEventListener('click', () => {
+      const fn = document.getElementById('firstName').value;
+      const ln = document.getElementById('lastName').value;
+      const em = document.getElementById('emailInput').value;
+      const st = stateInput.value;
+      document.getElementById('confirmBody').textContent =
+        fn + ' ' + ln + ' · ' + em + ' · ' + st + ' (' + document.getElementById('pincodeInput').value + ')';
+      document.getElementById('confirmOverlay').classList.add('open');
+    });
+
+    document.getElementById('confirmModalBtn').addEventListener('click', () => {
+      document.getElementById('confirmOverlay').classList.remove('open');
+      document.getElementById('stepTraveller').hidden = true;
+      document.getElementById('stepSeats').hidden = false;
+    });
+
+    let addonStep = 2;
+    document.getElementById('skipSeatsBtn').addEventListener('click', () => {
+      document.getElementById('stepSeats').hidden = true;
+      document.getElementById('stepAddons').hidden = false;
+    });
+
+    document.getElementById('addonsContinueBtn').addEventListener('click', () => {
+      if (addonStep === 2) {
+        addonStep = 3;
+        document.getElementById('addonsHeading').textContent = 'Confirm Add-on Preferences';
+        document.getElementById('addonsDesc').textContent = 'Step 3 of checkout — no extra charges selected.';
+      } else {
+        document.getElementById('stepAddons').hidden = true;
+        document.getElementById('ACKNOWLEDGE_SECTION').hidden = false;
+      }
+    });
+
+    document.getElementById('proceedPayBtn').addEventListener('click', () => {
+      document.getElementById('ACKNOWLEDGE_SECTION').hidden = true;
+      const fn = document.getElementById('firstName').value;
+      const ln = document.getElementById('lastName').value;
+      document.getElementById('paymentSummary').textContent =
+        origin + ' → ' + destination + ' on ' + date + ' for ' + fn + ' ' + ln + '. Total fare: ₹5,240 (simulated).';
+      document.getElementById('paymentGateway').hidden = false;
+    });
+  </script>
+</body>
+</html>

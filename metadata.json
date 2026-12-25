@@ -1,5 +1,8 @@
 {
   "name": "GoToGateBot",
   "description": "Flight booking and login test runner migrated from Python Selenium to Node.js with a simulated WebDriver.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

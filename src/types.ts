@@ -20,6 +20,7 @@ export interface CredentialsStatus {
 }
 
 export type SuiteName = 'booking' | 'login' | 'all';
+export type RunMode = 'live' | 'sandbox';
 
 export interface TestStepLog {
   index: number;
@@ -33,13 +34,17 @@ export interface TestStepLog {
 export interface ScreenshotArtifact {
   name: string;
   fileName: string;
+  filePath: string;
+  mimeType: 'image/png';
+  caption: string;
   capturedAt: string;
-  svgContent: string;
 }
 
 export interface ScreenshotSummary {
   name: string;
   fileName: string;
+  mimeType: 'image/png';
+  caption: string;
   capturedAt: string;
   url: string;
 }
@@ -47,6 +52,8 @@ export interface ScreenshotSummary {
 export interface TestReport {
   id: string;
   suite: 'booking' | 'login';
+  mode: RunMode;
+  targetUrl: string;
   testClass: string;
   folderName: string;
   status: 'passed' | 'failed';
